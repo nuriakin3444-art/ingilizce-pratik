@@ -1,0 +1,2329 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>İngilizce Pratik — YÖKDİL 50 Kelime Çalışma Programı</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2ff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #4338ca;
+      --primary-hover: #3730a3;
+      --primary-soft: #e0e7ff;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --warning-border: #fcd34d;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --nav-height: 68px;
+      --header-height: 60px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #141d33;
+      --surface-2: #1e293b;
+      --border: #26334d;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(16, 185, 129, 0.45);
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.45);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --warning-border: rgba(245, 158, 11, 0.4);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-top: var(--header-height);
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 12px) + 16px);
+    }
+
+    /* Top Header */
+    .top-header {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 560px;
+      height: var(--header-height);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      padding: 6px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4338ca, #6366f1);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-soft);
+      line-height: 1.1;
+      text-align: left;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .home-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .home-pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-2);
+      color: var(--primary);
+    }
+
+    /* Main Content */
+    .main-view {
+      padding: 16px 14px 20px;
+      flex: 1;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Typography */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #3730a3 0%, #4f46e5 60%, #6366f1 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      top: -45px;
+      right: -35px;
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .hero-title {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-desc {
+      margin: 0;
+      font-size: 13.5px;
+      opacity: 0.9;
+    }
+
+    .progress-bar-wrap {
+      margin-top: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      opacity: 0.95;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #34d399;
+      transition: width 0.35s ease;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-num {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 2px;
+    }
+
+    .stat-num.green { color: var(--success); }
+    .stat-num.red { color: var(--danger); }
+    .stat-num.indigo { color: var(--primary); }
+
+    .stat-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
+    /* Menu Action List */
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-soft);
+      margin: 16px 2px 10px;
+    }
+
+    .action-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      margin-bottom: 10px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .action-card:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .action-card:active {
+      transform: scale(0.985);
+    }
+
+    .action-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .action-icon.indigo { background: var(--primary-soft); color: var(--primary); }
+    .action-icon.emerald { background: var(--success-bg); color: var(--success); }
+    .action-icon.rose { background: var(--danger-bg); color: var(--danger); }
+    .action-icon.amber { background: var(--warning-bg); color: var(--warning); }
+
+    .action-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .action-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin: 0 0 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-sub {
+      font-size: 12.5px;
+      color: var(--text-soft);
+      margin: 0;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill-badge.danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+    .pill-badge.primary { background: var(--primary-soft); color: var(--primary); }
+    .pill-badge.success { background: var(--success-bg); color: var(--success); }
+
+    /* Practice / Quiz Header */
+    .session-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .score-chips {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .chip.ok { background: var(--success-bg); color: var(--success); }
+    .chip.err { background: var(--danger-bg); color: var(--danger); }
+    .chip.neutral { background: var(--surface-2); color: var(--primary); }
+
+    .thin-progress {
+      width: 100%;
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .thin-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #4338ca, #6366f1);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Word Prompt Card */
+    .word-card {
+      text-align: center;
+      padding: 26px 18px 22px;
+      position: relative;
+    }
+
+    .pos-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .word-main {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .word-pron-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-soft);
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .speak-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .speak-btn:active {
+      transform: scale(0.95);
+    }
+
+    .prompt-hint {
+      font-size: 12.5px;
+      color: var(--text-soft);
+      margin-top: 6px;
+    }
+
+    /* Option Buttons */
+    .options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 14px;
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 58px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--surface-2);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--text);
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: var(--text);
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* Immediate Wrong Explanation Box (right underneath options) */
+    .explain-panel {
+      margin-top: 14px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--danger-border);
+      background: var(--danger-bg);
+      padding: 16px;
+      animation: slideDown 0.2s ease;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .explain-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .explain-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .explain-meaning {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 6px;
+    }
+
+    .explain-text {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+      line-height: 1.5;
+    }
+
+    .explain-example {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .explain-example .en {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .explain-example .tr {
+      color: var(--text-soft);
+      font-size: 12.5px;
+    }
+
+    .syn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .syn-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+      width: 100%;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-danger-outline {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1.5px solid var(--danger-border);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Quiz Setup */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .segmented.two {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .seg-btn {
+      padding: 11px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--warning-bg);
+      color: var(--warning);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .timer-pill.urgent {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    /* Mistakes & Word List */
+    .search-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14.5px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .vocab-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .vocab-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .vocab-word {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .vocab-tr {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .vocab-exp {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+    }
+
+    .mastery-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--border);
+      display: inline-block;
+    }
+
+    .dot.filled {
+      background: var(--success);
+    }
+
+    /* Flashcard */
+    .flashcard-wrap {
+      perspective: 1000px;
+      margin-bottom: 14px;
+    }
+
+    .flashcard {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 20px;
+      min-height: 270px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      transition: border-color 0.2s ease;
+    }
+
+    .flashcard.flipped {
+      border-color: var(--primary);
+      background: var(--surface-2);
+    }
+
+    .flip-hint {
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-top: 14px;
+      font-weight: 600;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 560px;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 40;
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .nav-item {
+      border: none;
+      background: none;
+      color: var(--text-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      padding: 6px 2px;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 7px;
+      right: calc(50% - 20px);
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Empty State & Modal */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--success-bg);
+      color: var(--success);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .modal-desc {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-height) + 16px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 70;
+      box-shadow: var(--shadow-md);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Fixed Header with Home Button -->
+    <header class="top-header">
+      <button class="brand-btn" id="brandHomeBtn" aria-label="Ana Sayfa">
+        <span class="brand-icon">İP</span>
+        <span>
+          İngilizce Pratik
+          <span class="brand-sub">YÖKDİL 50 Kelime</span>
+        </span>
+      </button>
+      <div class="header-actions">
+        <button class="home-pill-btn hidden" id="topHomeBtn" aria-label="Ana Sayfaya Dön">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"/></svg>
+          Ana Sayfa
+        </button>
+        <button class="icon-btn" id="themeToggleBtn" aria-label="Tema Değiştir" title="Karanlık / Aydınlık Tema">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View Container -->
+    <main class="main-view" id="mainView"></main>
+
+    <!-- Bottom Mobile Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Ana Menü">
+      <button class="nav-item active" data-nav="home">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"/></svg>
+        <span>Ana Sayfa</span>
+      </button>
+      <button class="nav-item" data-nav="practice">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>2'li Pratik</span>
+      </button>
+      <button class="nav-item" data-nav="quiz">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Quiz</span>
+      </button>
+      <button class="nav-item" data-nav="mistakes">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Yanlışlar</span>
+        <span class="nav-badge hidden" id="navMistakeBadge">0</span>
+      </button>
+      <button class="nav-item" data-nav="pool">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Havuz (50)</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="confirmModal">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 class="modal-title" id="modalTitle">İlerlemeyi Sıfırla</h3>
+      <p class="modal-desc" id="modalDesc">Tüm doğru, yanlış ve öğrenilen kelime kayıtların silinecek. Emin misin?</p>
+      <div class="btn-row">
+        <button class="btn btn-outline" id="modalCancelBtn">Vazgeç</button>
+        <button class="btn btn-danger-outline" id="modalConfirmBtn">Sıfırla</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 50 YÖKDİL AKADEMİK KELİME HAVUZU
+    // =========================================================================
+    const WORD_POOL = [
+      { id: 1, word: "abundant", tr: "bol, bereketli", pos: "Sıfat", pron: "/əˈbʌndənt/", explanation: "Bir kaynağın veya unsurun gereğinden fazla, bol miktarda bulunmasıdır. YÖKDİL Fen ve Sağlık metinlerinde sık çıkar.", synonyms: ["plentiful", "ample", "copious"], exampleEn: "Solar energy is an abundant resource in southern regions.", exampleTr: "Güneş enerjisi güney bölgelerinde bol bulunan bir kaynaktır." },
+      { id: 2, word: "alleviate", tr: "hafifletmek, azaltmak", pos: "Fiil", pron: "/əˈliːvieɪt/", explanation: "Ağrı, acı, stres veya bir sorunun şiddetini azaltmak anlamına gelir. Özellikle YÖKDİL Sağlık sorularında çok yaygındır.", synonyms: ["relieve", "ease", "mitigate"], exampleEn: "New therapies can significantly alleviate chronic pain.", exampleTr: "Yeni tedaviler kronik ağrıyı önemli ölçüde hafifletebilir." },
+      { id: 3, word: "ambiguous", tr: "belirsiz, muğlak", pos: "Sıfat", pron: "/æmˈbɪɡjuəs/", explanation: "Birden fazla anlama gelebilen, net olmayan ifadeler veya sonuçlar için kullanılır. Zıttı 'explicit' (açık) kelimesidir.", synonyms: ["vague", "unclear", "obscure"], exampleEn: "The survey yielded ambiguous results regarding consumer habits.", exampleTr: "Anket, tüketici alışkanlıklarına dair belirsiz sonuçlar verdi." },
+      { id: 4, word: "deteriorate", tr: "kötüleşmek, bozulmak", pos: "Fiil", pron: "/dɪˈtɪəriəreɪt/", explanation: "Sağlık, çevre veya ekonomik koşulların zamanla daha kötü duruma gelmesini anlatır.", synonyms: ["worsen", "decline", "degrade"], exampleEn: "Air quality tends to deteriorate rapidly during winter months.", exampleTr: "Hava kalitesi kış aylarında hızla kötüleşme eğilimindedir." },
+      { id: 5, word: "inevitable", tr: "kaçınılmaz", pos: "Sıfat", pron: "/ɪnˈevɪtəbl/", explanation: "Önlenmesi mümkün olmayan, kesinlikle gerçekleşecek olan durumları ifade eder.", synonyms: ["unavoidable", "inescapable", "certain"], exampleEn: "Demographic shifts make pension reforms inevitable.", exampleTr: "Demografik değişimler emeklilik reformlarını kaçınılmaz kılıyor." },
+      { id: 6, word: "substantial", tr: "önemli, kayda değer", pos: "Sıfat", pron: "/səbˈstænʃl/", explanation: "Miktar, etki veya değer bakımından büyük ve dikkate değer olanı vurgular.", synonyms: ["considerable", "significant", "sizable"], exampleEn: "The research received substantial funding from international agencies.", exampleTr: "Araştırma, uluslararası kurumlardan kayda değer bir fon aldı." },
+      { id: 7, word: "adversely", tr: "olumsuz yönde, tersine", pos: "Zarf", pron: "/ˈædvɜːsli/", explanation: "Genellikle 'affect' (etkilemek) fiiliyle birlikte 'adversely affect' (olumsuz etkilemek) kalıbında çıkar.", synonyms: ["negatively", "harmfully", "unfavorably"], exampleEn: "Sleep deprivation adversely affects cognitive performance.", exampleTr: "Uyku yoksunluğu bilişsel performansı olumsuz yönde etkiler." },
+      { id: 8, word: "implement", tr: "uygulamak, yürürlüğe koymak", pos: "Fiil", pron: "/ˈɪmplɪment/", explanation: "Bir planı, politikayı veya sistemi resmi olarak hayata geçirmek anlamına gelir.", synonyms: ["execute", "enforce", "carry out"], exampleEn: "Governments must implement stricter environmental regulations.", exampleTr: "Hükümetler daha katı çevre düzenlemeleri uygulamalıdır." },
+      { id: 9, word: "prevalent", tr: "yaygın, hakim", pos: "Sıfat", pron: "/ˈprevələnt/", explanation: "Belirli bir bölgede veya dönemde çok sık görülen hastalık, görüş veya durumlar için kullanılır.", synonyms: ["widespread", "common", "pervasive"], exampleEn: "Vitamin D deficiency is highly prevalent in northern countries.", exampleTr: "D vitamini eksikliği kuzey ülkelerinde oldukça yaygındır." },
+      { id: 10, word: "fluctuate", tr: "dalgalanmak, değişmek", pos: "Fiil", pron: "/ˈflʌktʃueɪt/", explanation: "Sıcaklık, fiyat veya hormon seviyesi gibi değerlerin düzensiz şekilde inip çıkmasını anlatır.", synonyms: ["vary", "oscillate", "shift"], exampleEn: "Global oil prices fluctuate in response to geopolitical events.", exampleTr: "Küresel petrol fiyatları jeopolitik olaylara bağlı olarak dalgalanır." },
+      { id: 11, word: "enhance", tr: "artırmak, geliştirmek", pos: "Fiil", pron: "/ɪnˈhɑːns/", explanation: "Bir şeyin kalitesini, değerini veya verimliliğini daha iyi seviyeye çıkarmaktır.", synonyms: ["improve", "boost", "augment"], exampleEn: "Regular exercise can enhance both mood and memory.", exampleTr: "Düzenli egzersiz hem ruh halini hem de hafızayı geliştirebilir." },
+      { id: 12, word: "mitigate", tr: "hafifletmek, etkisini azaltmak", pos: "Fiil", pron: "/ˈmɪtɪɡeɪt/", explanation: "Risk, zarar veya iklim değişikliği gibi olumsuz etkileri en aza indirmek anlamında kullanılır.", synonyms: ["lessen", "reduce", "alleviate"], exampleEn: "Planting urban trees helps mitigate extreme summer heat.", exampleTr: "Şehir içi ağaç dikimi aşırı yaz sıcağını hafifletmeye yardımcı olur." },
+      { id: 13, word: "subsequent", tr: "sonraki, müteakip", pos: "Sıfat", pron: "/ˈsʌbsɪkwənt/", explanation: "Başka bir olayın hemen ardından gelen aşama veya dönemleri tanımlar.", synonyms: ["following", "ensuing", "succeeding"], exampleEn: "Subsequent studies confirmed the initial clinical findings.", exampleTr: "Sonraki çalışmalar ilk klinik bulguları doğruladı." },
+      { id: 14, word: "vulnerable", tr: "savunmasız, hassas", pos: "Sıfat", pron: "/ˈvʌlnərəbl/", explanation: "Zarar görmeye, hastalığa veya saldırıya açık olma durumudur. 'to' edatı ile kullanılır (vulnerable to).", synonyms: ["susceptible", "exposed", "fragile"], exampleEn: "Elderly patients are particularly vulnerable to respiratory infections.", exampleTr: "Yaşlı hastalar solunum yolu enfeksiyonlarına karşı özellikle savunmasızdır." },
+      { id: 15, word: "coherent", tr: "tutarlı, mantıklı", pos: "Sıfat", pron: "/kəʊˈhɪərənt/", explanation: "Birbiriyle uyumlu, açık ve mantıksal bütünlüğü olan argüman veya planlar için kullanılır.", synonyms: ["consistent", "logical", "unified"], exampleEn: "The committee failed to propose a coherent strategy.", exampleTr: "Komite tutarlı bir strateji önermeyi başaramadı." },
+      { id: 16, word: "derive", tr: "türetmek, elde etmek", pos: "Fiil", pron: "/dɪˈraɪv/", explanation: "Bir şeyi belirli bir kaynaktan çıkarmak veya kökenini ona dayandırmaktır. 'from' edatıyla sık kullanılır.", synonyms: ["obtain", "extract", "stem from"], exampleEn: "Many modern medicines derive from natural plant compounds.", exampleTr: "Pek çok modern ilaç doğal bitki bileşiklerinden elde edilir." },
+      { id: 17, word: "explicit", tr: "açık, net, belirgin", pos: "Sıfat", pron: "/ɪkˈsplɪsɪt/", explanation: "Hiçbir şüpheye yer bırakmayacak şekilde açıkça ifade edilmiş olandır. Zıttı 'implicit' (üstü kapalı).", synonyms: ["clear", "direct", "unambiguous"], exampleEn: "The guidelines provide explicit instructions for laboratory safety.", exampleTr: "Yönergeler laboratuvar güvenliği için açık talimatlar sunar." },
+      { id: 18, word: "feasible", tr: "uygulanabilir, mümkün", pos: "Sıfat", pron: "/ˈfiːzəbl/", explanation: "Pratikte ve ekonomik olarak gerçekleştirilebilir olan projeler veya çözümler için kullanılır.", synonyms: ["viable", "practical", "workable"], exampleEn: "Building a high-speed rail line proved economically feasible.", exampleTr: "Yüksek hızlı tren hattı inşa etmenin ekonomik olarak uygulanabilir olduğu kanıtlandı." },
+      { id: 19, word: "hindrance", tr: "engel, mani", pos: "İsim", pron: "/ˈhɪndrəns/", explanation: "Bir sürecin ilerlemesini zorlaştıran veya yavaşlatan engel anlamına gelir ('hinder' fiilinden türemiştir).", synonyms: ["obstacle", "barrier", "impediment"], exampleEn: "Lack of funding remains a major hindrance to scientific progress.", exampleTr: "Fon eksikliği bilimsel ilerlemenin önünde büyük bir engel olmaya devam ediyor." },
+      { id: 20, word: "incentive", tr: "teşvik, güdü", pos: "İsim", pron: "/ɪnˈsentɪv/", explanation: "Bir kişiyi veya kurumu belirli bir eylemi yapmaya özendiren ödül veya motivasyon unsurudur.", synonyms: ["motivation", "stimulus", "inducement"], exampleEn: "Tax reductions serve as an incentive for green investments.", exampleTr: "Vergi indirimleri yeşil yatırımlar için bir teşvik işlevi görür." },
+      { id: 21, word: "negligible", tr: "ihmal edilebilir, önemsiz", pos: "Sıfat", pron: "/ˈneɡlɪdʒəbl/", explanation: "Hesaba katılmayacak kadar küçük veya etkisiz olan fark ve miktarlar için kullanılır.", synonyms: ["insignificant", "trivial", "minimal"], exampleEn: "The side effects of the low-dose treatment were negligible.", exampleTr: "Düşük dozlu tedavinin yan etkileri ihmal edilebilir düzeydeydi." },
+      { id: 22, word: "obsolete", tr: "modası geçmiş, kullanım dışı", pos: "Sıfat", pron: "/ˌɒbsəˈliːt/", explanation: "Daha yeni ve gelişmiş bir alternatif çıktığı için artık kullanılmayan teknoloji veya yöntemlerdir.", synonyms: ["outdated", "outmoded", "archaic"], exampleEn: "Rapid advances in software quickly make older devices obsolete.", exampleTr: "Yazılımdaki hızlı gelişmeler eski cihazları çabucak kullanım dışı bırakıyor." },
+      { id: 23, word: "perceive", tr: "algılamak, farkına varmak", pos: "Fiil", pron: "/pəˈsiːv/", explanation: "Bir durumu duyularla veya zihinsel olarak belirli bir biçimde yorumlamak ve anlamaktır.", synonyms: ["recognize", "regard", "discern"], exampleEn: "People often perceive risk differently depending on past experience.", exampleTr: "İnsanlar geçmiş deneyimlerine bağlı olarak riski sıkça farklı algılarlar." },
+      { id: 24, word: "prominent", tr: "önde gelen, belirgin", pos: "Sıfat", pron: "/ˈprɒmɪnənt/", explanation: "Alanında çok tanınmış, önemli veya görsel olarak hemen dikkat çeken demektir.", synonyms: ["leading", "notable", "distinguished"], exampleEn: "She is a prominent researcher in the field of genetics.", exampleTr: "O, genetik alanında önde gelen bir araştırmacıdır." },
+      { id: 25, word: "reluctant", tr: "isteksiz, gönülsüz", pos: "Sıfat", pron: "/rɪˈlʌktənt/", explanation: "Bir işi yapmakta tereddüt eden, pek istekli olmayan durumlar için kullanılır ('reluctant to').", synonyms: ["unwilling", "hesitant", "disinclined"], exampleEn: "Many firms are reluctant to adopt untested technologies.", exampleTr: "Birçok firma test edilmemiş teknolojileri benimsemekte isteksizdir." },
+      { id: 26, word: "scarce", tr: "kıt, nadir", pos: "Sıfat", pron: "/skeəs/", explanation: "İhtiyacı karşılayamayacak kadar az bulunan kaynaklar için kullanılır. Zıttı 'abundant' (bol).", synonyms: ["rare", "insufficient", "limited"], exampleEn: "Fresh water is becoming increasingly scarce in arid regions.", exampleTr: "Kurak bölgelerde tatlı su giderek daha kıt hale geliyor." },
+      { id: 27, word: "trigger", tr: "tetiklemek, yol açmak", pos: "Fiil", pron: "/ˈtrɪɡə/", explanation: "Bir olayın, tepkinin veya hastalığın aniden başlamasına sebep olmaktır.", synonyms: ["provoke", "spark", "initiate"], exampleEn: "Certain foods can trigger severe allergic reactions.", exampleTr: "Bazı yiyecekler şiddetli alerjik reaksiyonları tetikleyebilir." },
+      { id: 28, word: "undermine", tr: "zayıflatmak, baltalamak", pos: "Fiil", pron: "/ˌʌndəˈmaɪn/", explanation: "Bir sistemin, güvenin veya otoritenin temelini yavaş yavaş sarsıp güçsüzleştirmektir.", synonyms: ["weaken", "sabotage", "erode"], exampleEn: "Misinformation can severely undermine public trust in science.", exampleTr: "Yanlış bilgi, bilime olan kamu güvenini ciddi şekilde zayıflatabilir." },
+      { id: 29, word: "utilize", tr: "kullanmak, faydalanmak", pos: "Fiil", pron: "/ˈjuːtəlaɪz/", explanation: "Bir kaynağı veya aracı verimli ve amaçlı biçimde kullanmak anlamına gelir ('use' fiilinin akademik halidir).", synonyms: ["employ", "make use of", "harness"], exampleEn: "Modern hospitals utilize artificial intelligence for early diagnosis.", exampleTr: "Modern hastaneler erken teşhis için yapay zekadan faydalanır." },
+      { id: 30, word: "viable", tr: "yaşayabilir, uygulanabilir", pos: "Sıfat", pron: "/ˈvaɪəbl/", explanation: "Başarılı olma şansı yüksek, sürdürülebilir çözüm veya biyolojik olarak yaşayabilen organizmalar için kullanılır.", synonyms: ["feasible", "workable", "sustainable"], exampleEn: "Hydrogen fuel may become a viable alternative to fossil fuels.", exampleTr: "Hidrojen yakıtı fosil yakıtlara uygulanabilir bir alternatif olabilir." },
+      { id: 31, word: "yield", tr: "vermek, ürün/sonuç sağlamak", pos: "Fiil", pron: "/jiːld/", explanation: "Araştırma sonucu, tarımsal verim veya kâr üretmek anlamına gelir. İkinci anlamı 'boyun eğmek'tir.", synonyms: ["produce", "generate", "provide"], exampleEn: "The clinical trial yielded promising data on vaccine efficacy.", exampleTr: "Klinik deney, aşı etkinliği konusunda umut verici veriler sağladı." },
+      { id: 32, word: "acknowledge", tr: "kabul etmek, onaylamak", pos: "Fiil", pron: "/əkˈnɒlɪdʒ/", explanation: "Bir gerçeğin, hatanın veya katkının varlığını açıkça kabul etmek demektir.", synonyms: ["admit", "recognize", "accept"], exampleEn: "Scientists acknowledge that further testing is necessary.", exampleTr: "Bilim insanları daha fazla testin gerekli olduğunu kabul ediyor." },
+      { id: 33, word: "allocate", tr: "tahsis etmek, ayırmak", pos: "Fiil", pron: "/ˈæləkeɪt/", explanation: "Bütçe, zaman veya kaynakları belirli bir amaç veya grup için paylaştırmaktır.", synonyms: ["assign", "distribute", "allot"], exampleEn: "The university decided to allocate more funds to renewable energy.", exampleTr: "Üniversite, yenilenebilir enerjiye daha fazla fon ayırmaya karar verdi." },
+      { id: 34, word: "attribute", tr: "atfetmek, bağlamak", pos: "Fiil", pron: "/əˈtrɪbjuːt/", explanation: "Bir sonucun nedenini belirli bir faktöre bağlamaktır. Sınavda neredeyse her zaman 'attribute A to B' şeklinde çıkar.", synonyms: ["ascribe", "credit", "assign"], exampleEn: "Researchers attribute the decline in bees to pesticide use.", exampleTr: "Araştırmacılar arılardaki azalmayı pestisit kullanımına bağlıyor." },
+      { id: 35, word: "compelling", tr: "ikna edici, güçlü", pos: "Sıfat", pron: "/kəmˈpelɪŋ/", explanation: "Karşı çıkılması zor, son derece inandırıcı kanıt veya argümanlar için kullanılır.", synonyms: ["convincing", "persuasive", "forceful"], exampleEn: "There is compelling evidence linking diet to heart health.", exampleTr: "Beslenme ile kalp sağlığını ilişkilendiren ikna edici kanıtlar vardır." },
+      { id: 36, word: "conducive", tr: "elverişli, katkıda bulunan", pos: "Sıfat", pron: "/kənˈdjuːsɪv/", explanation: "Belirli bir sonucun doğmasını kolaylaştıran ortam veya koşulları anlatır ('conducive to').", synonyms: ["favorable", "beneficial", "helpful"], exampleEn: "A quiet environment is conducive to deep concentration.", exampleTr: "Sessiz bir ortam derin odaklanmaya elverişlidir." },
+      { id: 37, word: "contend", tr: "ileri sürmek, mücadele etmek", pos: "Fiil", pron: "/kənˈtend/", explanation: "Akademik metinlerde genellikle 'bir görüşü iddia etmek / savunmak' (contend that...) anlamında kullanılır.", synonyms: ["argue", "assert", "claim"], exampleEn: "Some historians contend that trade routes shaped early empires.", exampleTr: "Bazı tarihçiler ticaret yollarının ilk imparatorlukları şekillendirdiğini ileri sürer." },
+      { id: 38, word: "correspond", tr: "karşılık gelmek, örtüşmek", pos: "Fiil", pron: "/ˌkɒrəˈspɒnd/", explanation: "İki veri, dönem veya kavramın birbiriyle uyumlu olması, eşleşmesidir ('correspond to / with').", synonyms: ["match", "align", "accord"], exampleEn: "Rising temperatures closely correspond to higher carbon emissions.", exampleTr: "Artan sıcaklıklar, daha yüksek karbon emisyonlarıyla yakından örtüşüyor." },
+      { id: 39, word: "deficiency", tr: "eksiklik, yetersizlik", pos: "İsim", pron: "/dɪˈfɪʃnsi/", explanation: "Özellikle besin, vitamin veya sistemdeki gerekli bir unsurun yetersiz olma durumudur.", synonyms: ["shortage", "lack", "insufficiency"], exampleEn: "Iron deficiency is a common cause of fatigue worldwide.", exampleTr: "Demir eksikliği dünya genelinde yorgunluğun yaygın bir nedenidir." },
+      { id: 40, word: "diminish", tr: "azalmak, küçülmek", pos: "Fiil", pron: "/dɪˈmɪnɪʃ/", explanation: "Bir şeyin boyutunun, gücünün veya öneminin zamanla düşmesini ifade eder.", synonyms: ["decrease", "decline", "dwindle"], exampleEn: "The effectiveness of antibiotics may diminish due to overuse.", exampleTr: "Antibiyotiklerin etkinliği aşırı kullanım nedeniyle azalabilir." },
+      { id: 41, word: "discrepancy", tr: "tutarsızlık, uyuşmazlık", pos: "İsim", pron: "/dɪˈskrepənsi/", explanation: "Aynı olması beklenen iki rapor, ölçüm veya ifade arasındaki fark ve çelişkidir.", synonyms: ["inconsistency", "difference", "mismatch"], exampleEn: "Auditors noticed a significant discrepancy between the two reports.", exampleTr: "Denetçiler iki rapor arasında önemli bir tutarsızlık fark etti." },
+      { id: 42, word: "elicit", tr: "ortaya çıkarmak, uyandırmak", pos: "Fiil", pron: "/iˈlɪsɪt/", explanation: "Bir kişiden bilgi, tepki veya cevap çekip çıkarmak anlamına gelir. 'illicit' (yasadışı) ile karıştırılmamalıdır.", synonyms: ["evoke", "draw out", "provoke"], exampleEn: "The new policy elicited strong criticism from local leaders.", exampleTr: "Yeni politika yerel liderlerden sert eleştiriler ortaya çıkardı." },
+      { id: 43, word: "empirical", tr: "deneysel, gözleme dayalı", pos: "Sıfat", pron: "/ɪmˈpɪrɪkl/", explanation: "Sadece teoriye değil, doğrudan deney, gözlem ve ölçüme dayanan bilimsel verileri tanımlar.", synonyms: ["experimental", "observational", "practical"], exampleEn: "The hypothesis must be supported by solid empirical evidence.", exampleTr: "Hipotez, sağlam deneysel kanıtlarla desteklenmelidir." },
+      { id: 44, word: "foster", tr: "teşvik etmek, geliştirmek", pos: "Fiil", pron: "/ˈfɒstə/", explanation: "İş birliği, yenilik veya büyüme gibi olumlu gelişmeleri besleyip desteklemektir.", synonyms: ["encourage", "promote", "nurture"], exampleEn: "Interdisciplinary programs foster creativity among students.", exampleTr: "Disiplinler arası programlar öğrenciler arasında yaratıcılığı teşvik eder." },
+      { id: 45, word: "imminent", tr: "yakın, eli kulağında", pos: "Sıfat", pron: "/ˈɪmɪnənt/", explanation: "Özellikle tehlike veya önemli bir değişimin çok yakında gerçekleşmek üzere olduğunu bildirir.", synonyms: ["impending", "approaching", "forthcoming"], exampleEn: "Seismologists warned residents of an imminent volcanic eruption.", exampleTr: "Sismologlar bölge sakinlerini yakın bir volkanik patlamaya karşı uyardı." },
+      { id: 46, word: "manifest", tr: "göstermek, açığa çıkmak", pos: "Fiil", pron: "/ˈmænɪfest/", explanation: "Bir belirtinin, duygunun veya sorunun dışarıdan açıkça görülür hale gelmesidir.", synonyms: ["display", "reveal", "exhibit"], exampleEn: "Chronic stress can manifest itself through physical symptoms.", exampleTr: "Kronik stres kendisini fiziksel belirtiler yoluyla gösterebilir." },
+      { id: 47, word: "plausible", tr: "makul, akla yatkın", pos: "Sıfat", pron: "/ˈplɔːzəbl/", explanation: "Mantıklı görünen ve doğru olma ihtimali yüksek açıklama veya teoriler için kullanılır.", synonyms: ["reasonable", "credible", "believable"], exampleEn: "Archaeologists offered a plausible explanation for the ancient ruins.", exampleTr: "Arkeologlar antik kalıntılar için akla yatkın bir açıklama sundu." },
+      { id: 48, word: "rigorous", tr: "titiz, sıkı, katı", pos: "Sıfat", pron: "/ˈrɪɡərəs/", explanation: "Çok dikkatli, kurallara bağlı ve kapsamlı yürütülen bilimsel test veya standartları tanımlar.", synonyms: ["strict", "thorough", "stringent"], exampleEn: "Every new drug undergoes rigorous safety testing before approval.", exampleTr: "Her yeni ilaç onaydan önce titiz güvenlik testlerinden geçer." },
+      { id: 49, word: "crucial", tr: "hayati, çok önemli", pos: "Sıfat", pron: "/ˈkruːʃl/", explanation: "Bir sonucun başarısı için belirleyici ve vazgeçilmez öneme sahip olanı vurgular.", synonyms: ["vital", "essential", "pivotal"], exampleEn: "Early detection plays a crucial role in cancer survival rates.", exampleTr: "Erken teşhis, kanserde hayatta kalma oranlarında hayati bir rol oynar." },
+      { id: 50, word: "comprehend", tr: "kavramak, anlamak", pos: "Fiil", pron: "/ˌkɒmprɪˈhend/", explanation: "Karmaşık bir konuyu veya metni derinlemesine ve bütünüyle anlamak demektir.", synonyms: ["understand", "grasp", "fathom"], exampleEn: "Students need regular reading practice to comprehend academic texts.", exampleTr: "Öğrencilerin akademik metinleri kavramak için düzenli okuma pratiğine ihtiyacı vardır." }
+    ];
+
+    // =========================================================================
+    // STATE & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = "ingilizce_pratik_yokdil_v1";
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") return parsed;
+        }
+      } catch (e) {}
+      return {
+        theme: "light",
+        totalCorrect: 0,
+        totalWrong: 0,
+        bestStreak: 0,
+        currentStreak: 0,
+        wordStats: {} // { [id]: { wrongCount: number, correctStreak: number, mastered: boolean, inMistakes: boolean } }
+      };
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.progress));
+      } catch (e) {}
+    }
+
+    const appState = {
+      view: "home", // home | practice | quiz | mistakes | pool | flashcards
+      progress: loadProgress(),
+      practice: null,
+      quiz: null,
+      quizTimerId: null,
+      quizConfig: { count: 10, timerSec: 0, direction: "en-tr" },
+      poolFilter: "Tümü",
+      poolSearch: "",
+      flashcards: null
+    };
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getWordStat(id) {
+      if (!appState.progress.wordStats[id]) {
+        appState.progress.wordStats[id] = { wrongCount: 0, correctStreak: 0, mastered: false, inMistakes: false };
+      }
+      return appState.progress.wordStats[id];
+    }
+
+    function recordAnswer(wordId, isCorrect) {
+      const stat = getWordStat(wordId);
+      if (isCorrect) {
+        appState.progress.totalCorrect += 1;
+        appState.progress.currentStreak += 1;
+        if (appState.progress.currentStreak > appState.progress.bestStreak) {
+          appState.progress.bestStreak = appState.progress.currentStreak;
+        }
+        stat.correctStreak += 1;
+        // Hafızada tutma kuralı: Yanlış listesindeki bir kelimeyi üst üste 2 kez doğru bilince öğrenildi sayılır
+        if (stat.inMistakes && stat.correctStreak >= 2) {
+          stat.inMistakes = false;
+          stat.mastered = true;
+        } else if (!stat.inMistakes) {
+          stat.mastered = true;
+        }
+      } else {
+        appState.progress.totalWrong += 1;
+        appState.progress.currentStreak = 0;
+        stat.wrongCount += 1;
+        stat.correctStreak = 0;
+        stat.mastered = false;
+        stat.inMistakes = true;
+      }
+      saveProgress();
+      updateMistakeBadges();
+    }
+
+    function getActiveMistakeWords() {
+      return WORD_POOL
+        .filter(w => {
+          const st = appState.progress.wordStats[w.id];
+          return st && st.inMistakes;
+        })
+        .sort((a, b) => {
+          const sa = appState.progress.wordStats[a.id];
+          const sb = appState.progress.wordStats[b.id];
+          return (sb.wrongCount || 0) - (sa.wrongCount || 0);
+        });
+    }
+
+    function getMasteredCount() {
+      return WORD_POOL.filter(w => {
+        const st = appState.progress.wordStats[w.id];
+        return st && st.mastered && !st.inMistakes;
+      }).length;
+    }
+
+    function speakWord(text) {
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "en-US";
+          utter.rate = 0.92;
+          window.speechSynthesis.speak(utter);
+        } else {
+          showToast("Tarayıcın sesli telaffuzu desteklemiyor.");
+        }
+      } catch (e) {
+        showToast("Telaffuz oynatılamadı.");
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function clearQuizTimer() {
+      if (appState.quizTimerId) {
+        clearInterval(appState.quizTimerId);
+        appState.quizTimerId = null;
+      }
+    }
+
+    function updateMistakeBadges() {
+      const count = getActiveMistakeWords().length;
+      const badge = document.getElementById("navMistakeBadge");
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function applyTheme() {
+      const isDark = appState.progress.theme === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+      const icon = document.getElementById("themeIcon");
+      if (isDark) {
+        icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+      } else {
+        icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // NAVIGATION
+    // =========================================================================
+    function navigate(view, options = {}) {
+      clearQuizTimer();
+      appState.view = view;
+
+      // Update header home button visibility
+      const topHomeBtn = document.getElementById("topHomeBtn");
+      if (view === "home") {
+        topHomeBtn.classList.add("hidden");
+      } else {
+        topHomeBtn.classList.remove("hidden");
+      }
+
+      // Update bottom nav active state
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        const navTarget = btn.getAttribute("data-nav");
+        const isActive = navTarget === view || (view === "flashcards" && navTarget === "home");
+        btn.classList.toggle("active", isActive);
+      });
+
+      if (view === "practice") {
+        startPracticeSession(options.onlyMistakes === true);
+      } else if (view === "quiz" && options.autoStart) {
+        startQuizSession();
+      } else if (view === "flashcards") {
+        startFlashcards(options.onlyMistakes === true);
+      } else {
+        render();
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    // =========================================================================
+    // 1. HOME VIEW
+    // =========================================================================
+    function renderHome() {
+      const mastered = getMasteredCount();
+      const mistakes = getActiveMistakeWords();
+      const pct = Math.round((mastered / WORD_POOL.length) * 100);
+
+      return `
+        <div class="card hero-card">
+          <div class="hero-top">
+            <div>
+              <span class="hero-badge">YÖKDİL Akademik Hazırlık</span>
+              <h1 class="hero-title">İngilizce Pratik</h1>
+              <p class="hero-desc">50 seçkin YÖKDİL kelimesiyle her girişte karışık pratik yap, yanlışlarını hafızana kazı.</p>
+            </div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-labels">
+              <span>Öğrenme İlerlemesi</span>
+              <span>${mastered} / ${WORD_POOL.length} kelime (%${pct})</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-num green">${appState.progress.totalCorrect}</div>
+            <div class="stat-label">Toplam Doğru</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num red">${mistakes.length}</div>
+            <div class="stat-label">Tekrar Bekleyen</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num indigo">${appState.progress.bestStreak}</div>
+            <div class="stat-label">En İyi Seri</div>
+          </div>
+        </div>
+
+        <div class="section-title">Çalışma Modları</div>
+
+        <button class="action-card" id="homeStartPractice">
+          <div class="action-icon indigo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <div class="action-body">
+            <div class="action-title">
+              2 Seçenekli Hızlı Pratik
+              <span class="pill-badge primary">Karışık</span>
+            </div>
+            <p class="action-sub">Doğru bilince otomatik geçer, yanlışta hemen altında kısa açıklama açılır.</p>
+          </div>
+        </button>
+
+        <button class="action-card" id="homeStartMistakes">
+          <div class="action-icon rose">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          <div class="action-body">
+            <div class="action-title">
+              Yanlışları Öğren &amp; Tekrar Et
+              ${mistakes.length > 0 ? `<span class="pill-badge danger">${mistakes.length} kelime</span>` : `<span class="pill-badge success">Tertemiz</span>`}
+            </div>
+            <p class="action-sub">Yanlış yaptığın kelimeleri üst üste 2 kez doğru bilerek hafızana yerleştir.</p>
+          </div>
+        </button>
+
+        <button class="action-card" id="homeStartQuiz">
+          <div class="action-icon emerald">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+          <div class="action-body">
+            <div class="action-title">YÖKDİL Quiz (4 Seçenekli)</div>
+            <p class="action-sub">10, 20 veya 50 soruluk süreli ya da süresiz sınav simülasyonu.</p>
+          </div>
+        </button>
+
+        <button class="action-card" id="homeStartFlashcards">
+          <div class="action-icon amber">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          </div>
+          <div class="action-body">
+            <div class="action-title">Bilgi Kartları (Flashcard)</div>
+            <p class="action-sub">Kartları çevirerek anlam, eş anlamlı ve YÖKDİL örnek cümlelerini ezberle.</p>
+          </div>
+        </button>
+
+        <button class="action-card" id="homeOpenPool">
+          <div class="action-icon indigo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+          <div class="action-body">
+            <div class="action-title">50 Kelimelik YÖKDİL Havuzu</div>
+            <p class="action-sub">Tüm kelimeleri ara, türüne göre filtrele ve telaffuzlarını dinle.</p>
+          </div>
+        </button>
+
+        <div style="margin-top:14px; text-align:center;">
+          <button class="btn btn-outline" id="openResetModalBtn" style="font-size:13px; padding:10px 14px; width:auto;">
+            İlerlemeyi Sıfırla
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 2. TWO-OPTION PRACTICE MODE (Hızlı Pratik)
+    // =========================================================================
+    function buildTwoOptions(targetWord) {
+      const samePos = WORD_POOL.filter(w => w.id !== targetWord.id && w.pos === targetWord.pos);
+      const candidates = samePos.length > 0 ? samePos : WORD_POOL.filter(w => w.id !== targetWord.id);
+      const distractor = candidates[Math.floor(Math.random() * candidates.length)];
+      return shuffle([
+        { text: targetWord.tr, isCorrect: true },
+        { text: distractor.tr, isCorrect: false }
+      ]);
+    }
+
+    function startPracticeSession(onlyMistakes = false) {
+      const source = onlyMistakes ? getActiveMistakeWords() : WORD_POOL;
+      if (onlyMistakes && source.length === 0) {
+        showToast("Tekrar bekleyen yanlış kelimen yok!");
+        navigate("mistakes");
+        return;
+      }
+      const queue = shuffle(source);
+      appState.practice = {
+        onlyMistakes,
+        queue,
+        index: 0,
+        sessionCorrect: 0,
+        sessionWrong: 0,
+        missedIds: [],
+        answered: false,
+        selectedIdx: null,
+        wasWrong: false,
+        finished: false,
+        options: buildTwoOptions(queue[0])
+      };
+      render();
+    }
+
+    function handlePracticeSelect(optIdx) {
+      const p = appState.practice;
+      if (!p || p.answered || p.finished) return;
+      const word = p.queue[p.index];
+      const chosen = p.options[optIdx];
+      p.answered = true;
+      p.selectedIdx = optIdx;
+
+      if (chosen.isCorrect) {
+        p.sessionCorrect += 1;
+        p.wasWrong = false;
+        recordAnswer(word.id, true);
+        render();
+        // Doğru soruda otomatik olarak diğer soruya geç
+        setTimeout(() => {
+          if (appState.view === "practice" && appState.practice === p) {
+            advancePracticeQuestion();
+          }
+        }, 480);
+      } else {
+        p.sessionWrong += 1;
+        p.wasWrong = true;
+        if (!p.missedIds.includes(word.id)) p.missedIds.push(word.id);
+        recordAnswer(word.id, false);
+        render();
+      }
+    }
+
+    function advancePracticeQuestion() {
+      const p = appState.practice;
+      if (!p) return;
+      if (p.index + 1 >= p.queue.length) {
+        p.finished = true;
+        render();
+      } else {
+        p.index += 1;
+        p.answered = false;
+        p.selectedIdx = null;
+        p.wasWrong = false;
+        p.options = buildTwoOptions(p.queue[p.index]);
+        render();
+      }
+    }
+
+    function renderPractice() {
+      const p = appState.practice;
+      if (!p) {
+        startPracticeSession(false);
+        return "";
+      }
+
+      if (p.finished) {
+        const total = p.sessionCorrect + p.sessionWrong;
+        const rate = total > 0 ? Math.round((p.sessionCorrect / total) * 100) : 0;
+        const activeMistakes = getActiveMistakeWords().length;
+        return `
+          <div class="card" style="text-align:center; padding:26px 18px;">
+            <span class="pill-badge ${rate >= 70 ? "success" : "primary"}" style="margin-bottom:10px;">
+              ${p.onlyMistakes ? "Yanlış Tekrarı Tamamlandı" : "Pratik Turu Tamamlandı"}
+            </span>
+            <h2 style="margin:4px 0 8px; font-size:24px; font-weight:800;">%${rate} Başarı</h2>
+            <p style="margin:0 0 18px; color:var(--text-muted); font-size:14px;">
+              ${total} soruda <strong>${p.sessionCorrect} doğru</strong>, <strong>${p.sessionWrong} yanlış</strong> yaptın.
+            </p>
+            <div class="stats-grid">
+              <div class="stat-box"><div class="stat-num green">${p.sessionCorrect}</div><div class="stat-label">Doğru</div></div>
+              <div class="stat-box"><div class="stat-num red">${p.sessionWrong}</div><div class="stat-label">Yanlış</div></div>
+              <div class="stat-box"><div class="stat-num indigo">${activeMistakes}</div><div class="stat-label">Tekrar Havuzu</div></div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+              ${activeMistakes > 0 ? `<button class="btn btn-primary" id="pracReviewMistakesBtn">Yanlışları Tekrar Çalış (${activeMistakes})</button>` : ""}
+              <button class="btn ${activeMistakes > 0 ? "btn-outline" : "btn-primary"}" id="pracRestartBtn">Yeni Karışık Tur Başlat</button>
+              <button class="btn btn-outline" id="pracHomeBtn">Ana Sayfaya Dön</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const word = p.queue[p.index];
+      const progressPct = Math.round(((p.index) / p.queue.length) * 100);
+      const stat = getWordStat(word.id);
+
+      return `
+        <div class="session-meta">
+          <span>${p.onlyMistakes ? "Yanlış Tekrarı" : "2'li Hızlı Pratik"} • ${p.index + 1} / ${p.queue.length}</span>
+          <div class="score-chips">
+            <span class="chip ok">✓ ${p.sessionCorrect}</span>
+            <span class="chip err">✕ ${p.sessionWrong}</span>
+          </div>
+        </div>
+        <div class="thin-progress">
+          <div class="thin-progress-bar" style="width:${progressPct}%"></div>
+        </div>
+
+        <div class="card word-card">
+          <span class="pos-tag">${word.pos}${p.onlyMistakes ? ` • Seri ${stat.correctStreak}/2` : ""}</span>
+          <h2 class="word-main">${escapeHtml(word.word)}</h2>
+          <div class="word-pron-row">
+            <span>${escapeHtml(word.pron)}</span>
+            <button class="speak-btn" id="speakCurrentBtn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              Dinle
+            </button>
+          </div>
+          <div class="prompt-hint">Doğru Türkçe karşılığı seç</div>
+        </div>
+
+        <div class="options-stack">
+          ${p.options.map((opt, idx) => {
+            let cls = "option-btn";
+            if (p.answered) {
+              if (opt.isCorrect) cls += " correct";
+              else if (idx === p.selectedIdx) cls += " wrong";
+            }
+            return `
+              <button class="${cls}" data-prac-opt="${idx}" ${p.answered ? "disabled" : ""}>
+                <span class="option-letter">${idx === 0 ? "A" : "B"}</span>
+                <span>${escapeHtml(opt.text)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+
+        ${p.answered && p.wasWrong ? `
+          <div class="explain-panel" id="wrongExplainPanel">
+            <div class="explain-header">
+              <span class="explain-title">✕ Yanlış Cevap — Kısa Açıklama</span>
+              <span class="pill-badge danger">Tekrar havuzuna eklendi</span>
+            </div>
+            <p class="explain-meaning">${escapeHtml(word.word)} = ${escapeHtml(word.tr)}</p>
+            <p class="explain-text">${escapeHtml(word.explanation)}</p>
+            <div class="syn-row">
+              ${word.synonyms.map(s => `<span class="syn-tag">≈ ${escapeHtml(s)}</span>`).join("")}
+            </div>
+            <div class="explain-example">
+              <div class="en">${escapeHtml(word.exampleEn)}</div>
+              <div class="tr">${escapeHtml(word.exampleTr)}</div>
+            </div>
+            <button class="btn btn-primary" id="pracNextBtn">Anladım, Sonraki Soru →</button>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    // =========================================================================
+    // 3. QUIZ MODE (4 Seçenekli Sınav Simülasyonu)
+    // =========================================================================
+    function buildFourOptions(targetWord, direction) {
+      const others = shuffle(WORD_POOL.filter(w => w.id !== targetWord.id)).slice(0, 3);
+      const isEnTr = direction === "en-tr";
+      const opts = [
+        { text: isEnTr ? targetWord.tr : targetWord.word, isCorrect: true },
+        ...others.map(o => ({ text: isEnTr ? o.tr : o.word, isCorrect: false }))
+      ];
+      return shuffle(opts);
+    }
+
+    function startQuizSession() {
+      clearQuizTimer();
+      const cfg = appState.quizConfig;
+      const queue = shuffle(WORD_POOL).slice(0, Math.min(cfg.count, WORD_POOL.length));
+      appState.quiz = {
+        active: true,
+        finished: false,
+        direction: cfg.direction,
+        timerSec: cfg.timerSec,
+        timeLeft: cfg.timerSec,
+        queue,
+        index: 0,
+        correct: 0,
+        wrong: 0,
+        missed: [],
+        answered: false,
+        selectedIdx: null,
+        timedOut: false,
+        options: buildFourOptions(queue[0], cfg.direction)
+      };
+      if (cfg.timerSec > 0) startQuizQuestionTimer();
+      render();
+    }
+
+    function startQuizQuestionTimer() {
+      clearQuizTimer();
+      const q = appState.quiz;
+      if (!q || q.timerSec <= 0 || q.answered || q.finished) return;
+      q.timeLeft = q.timerSec;
+      appState.quizTimerId = setInterval(() => {
+        if (appState.view !== "quiz" || !appState.quiz || appState.quiz.answered || appState.quiz.finished) {
+          clearQuizTimer();
+          return;
+        }
+        appState.quiz.timeLeft -= 1;
+        const pill = document.getElementById("quizTimerPill");
+        if (pill) {
+          pill.textContent = `⏱ ${appState.quiz.timeLeft} sn`;
+          pill.classList.toggle("urgent", appState.quiz.timeLeft <= 5);
+        }
+        if (appState.quiz.timeLeft <= 0) {
+          clearQuizTimer();
+          handleQuizTimeout();
+        }
+      }, 1000);
+    }
+
+    function handleQuizTimeout() {
+      const q = appState.quiz;
+      if (!q || q.answered) return;
+      const word = q.queue[q.index];
+      q.answered = true;
+      q.timedOut = true;
+      q.wrong += 1;
+      q.missed.push(word);
+      recordAnswer(word.id, false);
+      render();
+    }
+
+    function handleQuizSelect(optIdx) {
+      const q = appState.quiz;
+      if (!q || q.answered || q.finished) return;
+      clearQuizTimer();
+      const word = q.queue[q.index];
+      const chosen = q.options[optIdx];
+      q.answered = true;
+      q.selectedIdx = optIdx;
+      q.timedOut = false;
+
+      if (chosen.isCorrect) {
+        q.correct += 1;
+        recordAnswer(word.id, true);
+        render();
+        setTimeout(() => {
+          if (appState.view === "quiz" && appState.quiz === q) {
+            advanceQuizQuestion();
+          }
+        }, 550);
+      } else {
+        q.wrong += 1;
+        q.missed.push(word);
+        recordAnswer(word.id, false);
+        render();
+      }
+    }
+
+    function advanceQuizQuestion() {
+      const q = appState.quiz;
+      if (!q) return;
+      clearQuizTimer();
+      if (q.index + 1 >= q.queue.length) {
+        q.finished = true;
+        render();
+      } else {
+        q.index += 1;
+        q.answered = false;
+        q.selectedIdx = null;
+        q.timedOut = false;
+        q.options = buildFourOptions(q.queue[q.index], q.direction);
+        if (q.timerSec > 0) startQuizQuestionTimer();
+        render();
+      }
+    }
+
+    function renderQuiz() {
+      const q = appState.quiz;
+      if (!q || !q.active) {
+        const cfg = appState.quizConfig;
+        return `
+          <div class="card">
+            <h2 style="margin:0 0 6px; font-size:20px; font-weight:800;">YÖKDİL Quiz Ayarları</h2>
+            <p style="margin:0 0 16px; font-size:13.5px; color:var(--text-muted);">
+              4 seçenekli sınav modunda kendini test et. Yanlış yaptığın kelimeler otomatik olarak tekrar listene eklenir.
+            </p>
+
+            <label class="field-label">Soru Sayısı</label>
+            <div class="segmented">
+              ${[10, 20, 50].map(n => `
+                <button class="seg-btn ${cfg.count === n ? "active" : ""}" data-q-count="${n}">${n} Soru</button>
+              `).join("")}
+            </div>
+
+            <label class="field-label">Soru Başına Süre</label>
+            <div class="segmented">
+              ${[{v:0, l:"Süresiz"}, {v:15, l:"15 sn"}, {v:30, l:"30 sn"}].map(t => `
+                <button class="seg-btn ${cfg.timerSec === t.v ? "active" : ""}" data-q-timer="${t.v}">${t.l}</button>
+              `).join("")}
+            </div>
+
+            <label class="field-label">Soru Yönü</label>
+            <div class="segmented two">
+              <button class="seg-btn ${cfg.direction === "en-tr" ? "active" : ""}" data-q-dir="en-tr">İngilizce → Türkçe</button>
+              <button class="seg-btn ${cfg.direction === "tr-en" ? "active" : ""}" data-q-dir="tr-en">Türkçe → İngilizce</button>
+            </div>
+
+            <button class="btn btn-primary" id="startQuizBtn" style="margin-top:6px;">Quizi Başlat</button>
+          </div>
+        `;
+      }
+
+      if (q.finished) {
+        const total = q.queue.length;
+        const pct = total > 0 ? Math.round((q.correct / total) * 100) : 0;
+        return `
+          <div class="card" style="text-align:center; padding:24px 18px;">
+            <span class="pill-badge ${pct >= 70 ? "success" : "danger"}" style="margin-bottom:8px;">Quiz Sonucu</span>
+            <h2 style="margin:4px 0 6px; font-size:28px; font-weight:800;">%${pct}</h2>
+            <p style="margin:0 0 16px; color:var(--text-muted); font-size:14px;">
+              ${total} sorudan <strong>${q.correct} doğru</strong>, <strong>${q.wrong} yanlış</strong>.
+            </p>
+            <div class="stats-grid">
+              <div class="stat-box"><div class="stat-num green">${q.correct}</div><div class="stat-label">Doğru</div></div>
+              <div class="stat-box"><div class="stat-num red">${q.wrong}</div><div class="stat-label">Yanlış</div></div>
+              <div class="stat-box"><div class="stat-num indigo">${total}</div><div class="stat-label">Toplam</div></div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              ${q.missed.length > 0 ? `<button class="btn btn-primary" id="quizReviewWrongBtn">Yanlışları 2'li Pratikle Çalış</button>` : ""}
+              <button class="btn ${q.missed.length > 0 ? "btn-outline" : "btn-primary"}" id="quizAgainBtn">Yeni Quiz Başlat</button>
+              <button class="btn btn-outline" id="quizHomeBtn">Ana Sayfaya Dön</button>
+            </div>
+          </div>
+
+          ${q.missed.length > 0 ? `
+            <div class="section-title">Bu Quizde Yanlış Yaptıkların (${q.missed.length})</div>
+            ${q.missed.map(w => `
+              <div class="vocab-item">
+                <div class="vocab-head">
+                  <span class="vocab-word">${escapeHtml(w.word)}</span>
+                  <span class="pill-badge primary">${w.pos}</span>
+                </div>
+                <div class="vocab-tr">${escapeHtml(w.tr)}</div>
+                <p class="vocab-exp">${escapeHtml(w.explanation)}</p>
+              </div>
+            `).join("")}
+          ` : ""}
+        `;
+      }
+
+      const word = q.queue[q.index];
+      const isEnTr = q.direction === "en-tr";
+      const pct = Math.round((q.index / q.queue.length) * 100);
+      const letters = ["A", "B", "C", "D"];
+
+      return `
+        <div class="session-meta">
+          <span>Soru ${q.index + 1} / ${q.queue.length}</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            ${q.timerSec > 0 ? `<span class="timer-pill ${q.timeLeft <= 5 ? "urgent" : ""}" id="quizTimerPill">⏱ ${q.timeLeft} sn</span>` : ""}
+            <span class="chip ok">✓ ${q.correct}</span>
+            <span class="chip err">✕ ${q.wrong}</span>
+          </div>
+        </div>
+        <div class="thin-progress">
+          <div class="thin-progress-bar" style="width:${pct}%"></div>
+        </div>
+
+        <div class="card word-card">
+          <span class="pos-tag">${word.pos}</span>
+          <h2 class="word-main" style="${!isEnTr ? "font-size:25px;" : ""}">${escapeHtml(isEnTr ? word.word : word.tr)}</h2>
+          ${isEnTr ? `
+            <div class="word-pron-row">
+              <span>${escapeHtml(word.pron)}</span>
+              <button class="speak-btn" id="speakQuizBtn" type="button">Dinle</button>
+            </div>
+          ` : `<div class="prompt-hint">Doğru İngilizce karşılığı seç</div>`}
+        </div>
+
+        <div class="options-stack">
+          ${q.options.map((opt, idx) => {
+            let cls = "option-btn";
+            if (q.answered) {
+              if (opt.isCorrect) cls += " correct";
+              else if (idx === q.selectedIdx) cls += " wrong";
+            }
+            return `
+              <button class="${cls}" data-quiz-opt="${idx}" ${q.answered ? "disabled" : ""}>
+                <span class="option-letter">${letters[idx]}</span>
+                <span>${escapeHtml(opt.text)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+
+        ${q.answered && (q.timedOut || !q.options[q.selectedIdx]?.isCorrect) ? `
+          <div class="explain-panel">
+            <div class="explain-header">
+              <span class="explain-title">${q.timedOut ? "⏱ Süre Doldu!" : "✕ Yanlış Cevap"}</span>
+              <span class="pill-badge danger">Tekrar havuzuna eklendi</span>
+            </div>
+            <p class="explain-meaning">${escapeHtml(word.word)} = ${escapeHtml(word.tr)}</p>
+            <p class="explain-text">${escapeHtml(word.explanation)}</p>
+            <div class="syn-row">
+              ${word.synonyms.map(s => `<span class="syn-tag">≈ ${escapeHtml(s)}</span>`).join("")}
+            </div>
+            <button class="btn btn-primary" id="quizNextBtn">Sonraki Soru →</button>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    // =========================================================================
+    // 4. MISTAKES & MEMORY REVIEW VIEW (Yanlışlarım)
+    // =========================================================================
+    function renderMistakes() {
+      const mistakes = getActiveMistakeWords();
+      if (mistakes.length === 0) {
+        return `
+          <div class="card empty-state">
+            <div class="empty-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <h2 style="margin:0 0 6px; font-size:20px; font-weight:800;">Harika! Tekrar Bekleyen Yanlışın Yok</h2>
+            <p style="margin:0 0 18px; font-size:13.5px; color:var(--text-muted);">
+              2'li Pratik veya Quiz sırasında yanlış yaptığın kelimeler burada birikir; üst üste 2 kez doğru bildiğinde hafızana yerleşmiş sayılır.
+            </p>
+            <button class="btn btn-primary" id="emptyGoPracticeBtn">2'li Pratiğe Başla</button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+            <div>
+              <h2 style="margin:0 0 3px; font-size:19px; font-weight:800;">Yanlışlarım (${mistakes.length})</h2>
+              <p style="margin:0; font-size:12.5px; color:var(--text-muted);">Her kelimeyi üst üste 2 kez doğru bilerek listeden çıkar.</p>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="studyMistakesPracticeBtn" style="font-size:13.5px; padding:11px 10px;">2'li Pratikle Çalış</button>
+            <button class="btn btn-outline" id="studyMistakesFlashBtn" style="font-size:13.5px; padding:11px 10px;">Kartlarla Ezberle</button>
+          </div>
+        </div>
+
+        ${mistakes.map(w => {
+          const st = getWordStat(w.id);
+          return `
+            <div class="vocab-item">
+              <div class="vocab-head">
+                <div>
+                  <span class="vocab-word">${escapeHtml(w.word)}</span>
+                  <span style="font-size:12px; color:var(--text-soft); margin-left:6px;">${escapeHtml(w.pron)}</span>
+                </div>
+                <span class="pill-badge danger">${st.wrongCount} yanlış</span>
+              </div>
+              <div class="vocab-tr">${escapeHtml(w.tr)}</div>
+              <p class="vocab-exp">${escapeHtml(w.explanation)}</p>
+              <div class="syn-row" style="margin-bottom:8px;">
+                ${w.synonyms.map(s => `<span class="syn-tag">≈ ${escapeHtml(s)}</span>`).join("")}
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <span class="mastery-dots">
+                  Hafıza:
+                  <span class="dot ${st.correctStreak >= 1 ? "filled" : ""}"></span>
+                  <span class="dot ${st.correctStreak >= 2 ? "filled" : ""}"></span>
+                  (${st.correctStreak}/2)
+                </span>
+                <div style="display:flex; gap:8px;">
+                  <button class="speak-btn" data-speak="${escapeHtml(w.word)}" type="button">Dinle</button>
+                  <button class="speak-btn" data-mark-learned="${w.id}" type="button" style="color:var(--success);">Öğrendim ✓</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+
+    // =========================================================================
+    // 5. FLASHCARDS VIEW (Bilgi Kartları)
+    // =========================================================================
+    function startFlashcards(onlyMistakes = false) {
+      const source = onlyMistakes ? getActiveMistakeWords() : WORD_POOL;
+      if (onlyMistakes && source.length === 0) {
+        showToast("Tekrar bekleyen yanlış kelimen yok!");
+        navigate("mistakes");
+        return;
+      }
+      appState.flashcards = {
+        onlyMistakes,
+        queue: shuffle(source),
+        index: 0,
+        flipped: false
+      };
+      render();
+    }
+
+    function renderFlashcards() {
+      const fc = appState.flashcards;
+      if (!fc || fc.queue.length === 0) {
+        startFlashcards(false);
+        return "";
+      }
+      const word = fc.queue[fc.index];
+      const pct = Math.round(((fc.index + 1) / fc.queue.length) * 100);
+
+      return `
+        <div class="session-meta">
+          <span>${fc.onlyMistakes ? "Yanlış Kartları" : "Bilgi Kartları"} • ${fc.index + 1} / ${fc.queue.length}</span>
+          <button class="speak-btn" id="fcShuffleBtn" type="button">Karıştır</button>
+        </div>
+        <div class="thin-progress">
+          <div class="thin-progress-bar" style="width:${pct}%"></div>
+        </div>
+
+        <div class="flashcard-wrap">
+          <div class="flashcard ${fc.flipped ? "flipped" : ""}" id="flashcardBox">
+            ${!fc.flipped ? `
+              <span class="pos-tag">${word.pos}</span>
+              <h2 class="word-main">${escapeHtml(word.word)}</h2>
+              <div class="word-pron-row">
+                <span>${escapeHtml(word.pron)}</span>
+              </div>
+              <button class="speak-btn" id="fcSpeakBtn" type="button" style="margin-top:6px;">Telaffuzu Dinle</button>
+              <div class="flip-hint">Anlamını görmek için karta dokun</div>
+            ` : `
+              <span class="pos-tag">${escapeHtml(word.word)} (${word.pos})</span>
+              <h2 style="margin:6px 0 8px; font-size:24px; font-weight:800; color:var(--primary);">${escapeHtml(word.tr)}</h2>
+              <p class="explain-text" style="margin-bottom:10px;">${escapeHtml(word.explanation)}</p>
+              <div class="syn-row" style="justify-content:center;">
+                ${word.synonyms.map(s => `<span class="syn-tag">≈ ${escapeHtml(s)}</span>`).join("")}
+              </div>
+              <div class="explain-example" style="width:100%; text-align:left; margin-bottom:0;">
+                <div class="en">${escapeHtml(word.exampleEn)}</div>
+                <div class="tr">${escapeHtml(word.exampleTr)}</div>
+              </div>
+            `}
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-danger-outline" id="fcRepeatBtn">Tekrar Listesine Ekle</button>
+          <button class="btn btn-success" id="fcKnowBtn">Biliyorum →</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. WORD POOL VIEW (50 Kelimelik Havuz)
+    // =========================================================================
+    function renderPool() {
+      const filters = ["Tümü", "Fiil", "Sıfat", "İsim", "Zarf", "Yanlışlarım"];
+      const q = appState.poolSearch.trim().toLowerCase();
+
+      const filtered = WORD_POOL.filter(w => {
+        const st = appState.progress.wordStats[w.id];
+        if (appState.poolFilter === "Yanlışlarım") {
+          if (!st || !st.inMistakes) return false;
+        } else if (appState.poolFilter !== "Tümü" && w.pos !== appState.poolFilter) {
+          return false;
+        }
+        if (q) {
+          const hay = `${w.word} ${w.tr} ${w.synonyms.join(" ")}`.toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      });
+
+      return `
+        <input type="search" class="search-input" id="poolSearchInput" placeholder="Kelime, Türkçe anlam veya eş anlamlı ara..." value="${escapeHtml(appState.poolSearch)}" />
+        <div class="filter-row">
+          ${filters.map(f => `
+            <button class="filter-chip ${appState.poolFilter === f ? "active" : ""}" data-pool-filter="${f}">${f}</button>
+          `).join("")}
+        </div>
+        <div style="font-size:12.5px; color:var(--text-soft); margin:0 2px 10px; font-weight:600;">
+          ${filtered.length} kelime listeleniyor
+        </div>
+
+        ${filtered.length === 0 ? `
+          <div class="card empty-state">
+            <p style="margin:0; color:var(--text-muted); font-size:14px;">Aramana uygun kelime bulunamadı.</p>
+          </div>
+        ` : filtered.map(w => {
+          const st = appState.progress.wordStats[w.id];
+          const badge = st && st.inMistakes
+            ? `<span class="pill-badge danger">Tekrarda</span>`
+            : (st && st.mastered ? `<span class="pill-badge success">Öğrenildi</span>` : `<span class="pill-badge primary">${w.pos}</span>`);
+          return `
+            <div class="vocab-item">
+              <div class="vocab-head">
+                <div>
+                  <span class="vocab-word">${w.id}. ${escapeHtml(w.word)}</span>
+                  <span style="font-size:12px; color:var(--text-soft); margin-left:6px;">${escapeHtml(w.pron)}</span>
+                </div>
+                ${badge}
+              </div>
+              <div class="vocab-tr">${escapeHtml(w.tr)}</div>
+              <p class="vocab-exp">${escapeHtml(w.explanation)}</p>
+              <div class="syn-row" style="margin-bottom:8px;">
+                ${w.synonyms.map(s => `<span class="syn-tag">≈ ${escapeHtml(s)}</span>`).join("")}
+              </div>
+              <div class="explain-example" style="margin-bottom:8px;">
+                <div class="en">${escapeHtml(w.exampleEn)}</div>
+                <div class="tr">${escapeHtml(w.exampleTr)}</div>
+              </div>
+              <button class="speak-btn" data-speak="${escapeHtml(w.word)}" type="button">Telaffuzu Dinle</button>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+
+    // =========================================================================
+    // MASTER RENDER & EVENT BINDING
+    // =========================================================================
+    function render() {
+      const main = document.getElementById("mainView");
+      if (appState.view === "home") main.innerHTML = renderHome();
+      else if (appState.view === "practice") main.innerHTML = renderPractice();
+      else if (appState.view === "quiz") main.innerHTML = renderQuiz();
+      else if (appState.view === "mistakes") main.innerHTML = renderMistakes();
+      else if (appState.view === "flashcards") main.innerHTML = renderFlashcards();
+      else if (appState.view === "pool") main.innerHTML = renderPool();
+      bindViewEvents();
+    }
+
+    function bindViewEvents() {
+      // Home events
+      const bindClick = (id, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", fn);
+      };
+
+      bindClick("homeStartPractice", () => navigate("practice", { onlyMistakes: false }));
+      bindClick("homeStartMistakes", () => navigate("mistakes"));
+      bindClick("homeStartQuiz", () => { appState.quiz = null; navigate("quiz"); });
+      bindClick("homeStartFlashcards", () => navigate("flashcards", { onlyMistakes: false }));
+      bindClick("homeOpenPool", () => navigate("pool"));
+      bindClick("openResetModalBtn", () => {
+        document.getElementById("confirmModal").classList.remove("hidden");
+      });
+
+      // Practice events
+      document.querySelectorAll("[data-prac-opt]").forEach(btn => {
+        btn.addEventListener("click", () => handlePracticeSelect(Number(btn.getAttribute("data-prac-opt"))));
+      });
+      bindClick("pracNextBtn", advancePracticeQuestion);
+      bindClick("pracRestartBtn", () => startPracticeSession(false));
+      bindClick("pracReviewMistakesBtn", () => startPracticeSession(true));
+      bindClick("pracHomeBtn", () => navigate("home"));
+      bindClick("speakCurrentBtn", () => {
+        if (appState.practice) speakWord(appState.practice.queue[appState.practice.index].word);
+      });
+
+      // Quiz setup & run events
+      document.querySelectorAll("[data-q-count]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          appState.quizConfig.count = Number(btn.getAttribute("data-q-count"));
+          render();
+        });
+      });
+      document.querySelectorAll("[data-q-timer]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          appState.quizConfig.timerSec = Number(btn.getAttribute("data-q-timer"));
+          render();
+        });
+      });
+      document.querySelectorAll("[data-q-dir]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          appState.quizConfig.direction = btn.getAttribute("data-q-dir");
+          render();
+        });
+      });
+      bindClick("startQuizBtn", startQuizSession);
+      document.querySelectorAll("[data-quiz-opt]").forEach(btn => {
+        btn.addEventListener("click", () => handleQuizSelect(Number(btn.getAttribute("data-quiz-opt"))));
+      });
+      bindClick("quizNextBtn", advanceQuizQuestion);
+      bindClick("quizAgainBtn", () => { appState.quiz = null; render(); });
+      bindClick("quizHomeBtn", () => navigate("home"));
+      bindClick("quizReviewWrongBtn", () => navigate("practice", { onlyMistakes: true }));
+      bindClick("speakQuizBtn", () => {
+        if (appState.quiz) speakWord(appState.quiz.queue[appState.quiz.index].word);
+      });
+
+      // Mistakes events
+      bindClick("emptyGoPracticeBtn", () => navigate("practice", { onlyMistakes: false }));
+      bindClick("studyMistakesPracticeBtn", () => navigate("practice", { onlyMistakes: true }));
+      bindClick("studyMistakesFlashBtn", () => navigate("flashcards", { onlyMistakes: true }));
+      document.querySelectorAll("[data-mark-learned]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.getAttribute("data-mark-learned"));
+          const st = getWordStat(id);
+          st.inMistakes = false;
+          st.mastered = true;
+          st.correctStreak = 2;
+          saveProgress();
+          updateMistakeBadges();
+          showToast("Kelime öğrenildi olarak işaretlendi.");
+          render();
+        });
+      });
+
+      // Flashcards events
+      bindClick("flashcardBox", (e) => {
+        if (e.target.closest("#fcSpeakBtn")) return;
+        appState.flashcards.flipped = !appState.flashcards.flipped;
+        render();
+      });
+      bindClick("fcSpeakBtn", (e) => {
+        e.stopPropagation();
+        if (appState.flashcards) speakWord(appState.flashcards.queue[appState.flashcards.index].word);
+      });
+      bindClick("fcShuffleBtn", () => {
+        if (!appState.flashcards) return;
+        appState.flashcards.queue = shuffle(appState.flashcards.queue);
+        appState.flashcards.index = 0;
+        appState.flashcards.flipped = false;
+        showToast("Kartlar karıştırıldı.");
+        render();
+      });
+      bindClick("fcRepeatBtn", () => {
+        const fc = appState.flashcards;
+        const word = fc.queue[fc.index];
+        recordAnswer(word.id, false);
+        showToast(`"${word.word}" tekrar havuzuna eklendi.`);
+        fc.index = (fc.index + 1) % fc.queue.length;
+        fc.flipped = false;
+        render();
+      });
+      bindClick("fcKnowBtn", () => {
+        const fc = appState.flashcards;
+        const word = fc.queue[fc.index];
+        recordAnswer(word.id, true);
+        fc.index = (fc.index + 1) % fc.queue.length;
+        fc.flipped = false;
+        render();
+      });
+
+      // Pool events
+      const searchInput = document.getElementById("poolSearchInput");
+      if (searchInput) {
+        searchInput.addEventListener("input", (e) => {
+          const pos = e.target.selectionStart;
+          appState.poolSearch = e.target.value;
+          render();
+          const newInput = document.getElementById("poolSearchInput");
+          if (newInput) {
+            newInput.focus();
+            try { newInput.setSelectionRange(pos, pos); } catch (err) {}
+          }
+        });
+      }
+      document.querySelectorAll("[data-pool-filter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          appState.poolFilter = btn.getAttribute("data-pool-filter");
+          render();
+        });
+      });
+
+      // Shared speak buttons
+      document.querySelectorAll("[data-speak]").forEach(btn => {
+        btn.addEventListener("click", () => speakWord(btn.getAttribute("data-speak")));
+      });
+    }
+
+    // =========================================================================
+    // GLOBAL SHELL LISTENERS & INIT
+    // =========================================================================
+    document.getElementById("brandHomeBtn").addEventListener("click", () => navigate("home"));
+    document.getElementById("topHomeBtn").addEventListener("click", () => navigate("home"));
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      appState.progress.theme = appState.progress.theme === "dark" ? "light" : "dark";
+      saveProgress();
+      applyTheme();
+    });
+
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-nav");
+        if (target === "quiz") appState.quiz = null;
+        navigate(target);
+      });
+    });
+
+    document.getElementById("modalCancelBtn").addEventListener("click", () => {
+      document.getElementById("confirmModal").classList.add("hidden");
+    });
+    document.getElementById("modalConfirmBtn").addEventListener("click", () => {
+      appState.progress = {
+        theme: appState.progress.theme,
+        totalCorrect: 0,
+        totalWrong: 0,
+        bestStreak: 0,
+        currentStreak: 0,
+        wordStats: {}
+      };
+      saveProgress();
+      updateMistakeBadges();
+      document.getElementById("confirmModal").classList.add("hidden");
+      showToast("Tüm ilerleme sıfırlandı.");
+      navigate("home");
+    });
+
+    // Init
+    applyTheme();
+    updateMistakeBadges();
+    render();
+  </script>
+</body>
+</html>
