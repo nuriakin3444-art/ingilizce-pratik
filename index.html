@@ -1054,7 +1054,64 @@
     .hidden {
       display: none !important;
     }
+
+    .sync-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      box-shadow: var(--shadow-sm);
+    }
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .sync-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text-soft);
+      flex-shrink: 0;
+    }
+    .sync-dot.online { background: var(--success); }
+    .sync-dot.syncing { background: var(--warning); }
+    .sync-dot.error { background: var(--danger); }
+    .mini-link-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .login-card {
+      margin-top: 12px;
+      padding: 24px 18px;
+    }
+    .login-error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
   </style>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -1178,37 +1235,258 @@
     ];
 
     // =========================================================================
-    // STATE & LOCAL STORAGE
+    // FIREBASE CLOUD SYNC (2 KULLANICI + ŞİFRE) & LOCAL STORAGE
     // =========================================================================
-    const STORAGE_KEY = "ingilizce_pratik_yokdil_v1";
+    const firebaseConfig = {
+      apiKey: "AIzaSyCC8alo5wyuVF-417Vem3ZUQc432xPG3zQ",
+      authDomain: "ingilizce-pratik-af9c8.firebaseapp.com",
+      projectId: "ingilizce-pratik-af9c8",
+      storageBucket: "ingilizce-pratik-af9c8.firebasestorage.app",
+      messagingSenderId: "203454444143",
+      appId: "1:203454444143:web:7d6c019c49adc7a415d39a"
+    };
 
-    function loadProgress() {
+    let db = null;
+    try {
+      if (typeof firebase !== "undefined") {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+      }
+    } catch (e) {
+      db = null;
+    }
+
+    const MAX_USERS = 2;
+    const USERS_COLLECTION = "app_users";
+    const USER_KEY = "ingilizce_pratik_active_user_v2";
+    const PASS_KEY = "ingilizce_pratik_active_pass_v2";
+
+    function getStorageKey(username) {
+      const clean = (username || "default").toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+      return "ingilizce_pratik_progress_" + clean;
+    }
+
+    function loadSavedSession() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") return parsed;
+        return {
+          username: localStorage.getItem(USER_KEY) || "",
+          passHash: localStorage.getItem(PASS_KEY) || ""
+        };
+      } catch (e) {
+        return { username: "", passHash: "" };
+      }
+    }
+
+    function saveSessionLocal(username, passHash) {
+      try {
+        if (username && passHash) {
+          localStorage.setItem(USER_KEY, username);
+          localStorage.setItem(PASS_KEY, passHash);
+        } else {
+          localStorage.removeItem(USER_KEY);
+          localStorage.removeItem(PASS_KEY);
         }
       } catch (e) {}
+    }
+
+    async function hashPassword(pw) {
+      const text = "ip_salt_2026:" + pw;
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = new TextEncoder().encode(text);
+          const digest = await window.crypto.subtle.digest("SHA-256", buf);
+          return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+      } catch (e) {}
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "fb_" + (h >>> 0).toString(16);
+    }
+
+    function defaultProgress() {
       return {
         theme: "light",
         totalCorrect: 0,
         totalWrong: 0,
         bestStreak: 0,
         currentStreak: 0,
-        wordStats: {} // { [id]: { wrongCount: number, correctStreak: number, mastered: boolean, inMistakes: boolean } }
+        wordStats: {}
       };
+    }
+
+    function loadProgress(username) {
+      try {
+        const raw = localStorage.getItem(getStorageKey(username));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") return { ...defaultProgress(), ...parsed };
+        }
+      } catch (e) {}
+      return defaultProgress();
+    }
+
+    function setSyncStatus(state, text) {
+      appState.syncStatus = state;
+      appState.syncText = text;
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncLabel");
+      if (dot) dot.className = "sync-dot " + state;
+      if (label) label.textContent = text;
+    }
+
+    let cloudSyncTimer = null;
+    function pushProgressToCloud() {
+      if (!db || !appState.username) return;
+      const docId = appState.username.toLowerCase();
+      setSyncStatus("syncing", "Buluta kaydediliyor...");
+      if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(async () => {
+        try {
+          await db.collection(USERS_COLLECTION).doc(docId).set({
+            username: appState.username,
+            passHash: appState.passHash,
+            progress: appState.progress,
+            updatedAt: Date.now()
+          }, { merge: true });
+          setSyncStatus("online", `Bulut aktif (${appState.username})`);
+        } catch (err) {
+          setSyncStatus("error", "Bulut bağlantısı beklemede (yerel kayıt aktif)");
+        }
+      }, 250);
     }
 
     function saveProgress() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.progress));
+        localStorage.setItem(getStorageKey(appState.username), JSON.stringify(appState.progress));
       } catch (e) {}
+      pushProgressToCloud();
     }
 
+    async function pullProgressFromCloud() {
+      if (!db || !appState.username) return;
+      const docId = appState.username.toLowerCase();
+      setSyncStatus("syncing", "Buluttan eşitleniyor...");
+      try {
+        const snap = await db.collection(USERS_COLLECTION).doc(docId).get();
+        if (snap.exists) {
+          const data = snap.data();
+          if (data && data.passHash === appState.passHash) {
+            if (data.progress) {
+              appState.progress = { ...defaultProgress(), ...data.progress };
+              try { localStorage.setItem(getStorageKey(appState.username), JSON.stringify(appState.progress)); } catch (e) {}
+              applyTheme();
+              updateMistakeBadges();
+              render();
+            }
+            setSyncStatus("online", `Bulut aktif (${appState.username})`);
+          } else {
+            saveSessionLocal("", "");
+            appState.username = "";
+            appState.passHash = "";
+            appState.loginError = "Oturum doğrulanamadı, lütfen tekrar giriş yap.";
+            render();
+          }
+        } else {
+          setSyncStatus("online", `Bulut aktif (${appState.username})`);
+        }
+      } catch (err) {
+        setSyncStatus("error", "Çevrimdışı / yerel kayıt aktif");
+      }
+    }
+
+    async function handleUsernameLogin(rawName, rawPass) {
+      const name = (rawName || "").trim();
+      const pass = (rawPass || "").trim();
+      if (name.length < 2) {
+        appState.loginError = "Kullanıcı adı en az 2 karakter olmalı.";
+        render();
+        return;
+      }
+      if (pass.length < 4) {
+        appState.loginError = "Şifre en az 4 karakter olmalı.";
+        render();
+        return;
+      }
+
+      appState.loginLoading = true;
+      appState.loginError = "";
+      render();
+
+      const passHash = await hashPassword(pass);
+      const docId = name.toLowerCase();
+
+      if (!db) {
+        appState.loginLoading = false;
+        appState.loginError = "Firebase bağlantısı kurulamadı. İnternetini kontrol et.";
+        render();
+        return;
+      }
+
+      try {
+        const colRef = db.collection(USERS_COLLECTION);
+        const docRef = colRef.doc(docId);
+        const snap = await docRef.get();
+
+        if (snap.exists) {
+          const data = snap.data();
+          if (!data || data.passHash !== passHash) {
+            appState.loginLoading = false;
+            appState.loginError = "Şifre hatalı. Lütfen tekrar dene.";
+            render();
+            return;
+          }
+          appState.username = data.username || name;
+          appState.passHash = passHash;
+          appState.progress = data.progress ? { ...defaultProgress(), ...data.progress } : defaultProgress();
+          try { localStorage.setItem(getStorageKey(appState.username), JSON.stringify(appState.progress)); } catch (e) {}
+          showToast(`Hoş geldin, ${appState.username}!`);
+        } else {
+          const allSnap = await colRef.get();
+          if (allSnap.size >= MAX_USERS) {
+            appState.loginLoading = false;
+            appState.loginError = `Kullanıcı limiti (${MAX_USERS}/${MAX_USERS}) doldu. Yeni hesap açılamaz.`;
+            render();
+            return;
+          }
+          appState.username = name;
+          appState.passHash = passHash;
+          appState.progress = defaultProgress();
+          await docRef.set({
+            username: name,
+            passHash: passHash,
+            progress: appState.progress,
+            updatedAt: Date.now()
+          });
+          try { localStorage.setItem(getStorageKey(appState.username), JSON.stringify(appState.progress)); } catch (e) {}
+          showToast(`Yeni kullanıcı oluşturuldu (${allSnap.size + 1}/${MAX_USERS})!`);
+        }
+
+        saveSessionLocal(appState.username, appState.passHash);
+        appState.loginLoading = false;
+        applyTheme();
+        updateMistakeBadges();
+        setSyncStatus("online", `Bulut aktif (${appState.username})`);
+        render();
+      } catch (err) {
+        appState.loginLoading = false;
+        appState.loginError = "Veritabanına bağlanılamadı. Firebase Firestore'un Test Mode'da açık olduğundan emin ol.";
+        render();
+      }
+    }
+
+    const initialSession = loadSavedSession();
     const appState = {
       view: "home", // home | practice | quiz | mistakes | pool | flashcards
-      progress: loadProgress(),
+      username: initialSession.username,
+      passHash: initialSession.passHash,
+      loginError: "",
+      loginLoading: false,
+      syncStatus: "online",
+      syncText: "Hazır",
+      progress: loadProgress(initialSession.username),
       practice: null,
       quiz: null,
       quizTimerId: null,
@@ -1390,6 +1668,16 @@
       const pct = Math.round((mastered / WORD_POOL.length) * 100);
 
       return `
+        <div class="sync-bar">
+          <div class="sync-status">
+            <span class="sync-dot ${appState.syncStatus}" id="syncDot"></span>
+            <span id="syncLabel">${escapeHtml(appState.syncText || ("Bulut aktif (" + appState.username + ")"))}</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="mini-link-btn" id="syncNowBtn" type="button">Eşitle</button>
+            <button class="mini-link-btn" id="logoutBtn" type="button">Çıkış</button>
+          </div>
+        </div>
         <div class="card hero-card">
           <div class="hero-top">
             <div>
@@ -2130,8 +2418,44 @@
     // =========================================================================
     // MASTER RENDER & EVENT BINDING
     // =========================================================================
+    function renderLogin() {
+      return `
+        <div class="card login-card">
+          <span class="pill-badge primary" style="margin-bottom:10px;">Bulut Kayıt • Maksimum 2 Kullanıcı</span>
+          <h2 style="margin:0 0 6px; font-size:22px; font-weight:800;">İngilizce Pratik'e Giriş</h2>
+          <p style="margin:0 0 16px; font-size:13.5px; color:var(--text-muted);">
+            Kullanıcı adı ve şifreni gir. İlk kez girdiğin kullanıcı adı otomatik oluşturulur (en fazla 2 kullanıcı). Aynı bilgilerle telefon, tablet ve PC'den devam edebilirsin.
+          </p>
+          ${appState.loginError ? `<div class="login-error">${escapeHtml(appState.loginError)}</div>` : ""}
+          <label class="field-label" for="usernameInput">Kullanıcı Adı</label>
+          <input type="text" class="search-input" id="usernameInput" placeholder="Örn: nuri" autocomplete="username" />
+          <label class="field-label" for="passwordInput">Şifre (en az 4 karakter)</label>
+          <input type="password" class="search-input" id="passwordInput" placeholder="••••" autocomplete="current-password" />
+          <button class="btn btn-primary" id="loginSubmitBtn" ${appState.loginLoading ? "disabled" : ""}>
+            ${appState.loginLoading ? "Bağlanıyor..." : "Giriş Yap / Kayıt Ol"}
+          </button>
+        </div>
+      `;
+    }
+
     function render() {
       const main = document.getElementById("mainView");
+      const bottomNav = document.querySelector(".bottom-nav");
+      if (!appState.username) {
+        if (bottomNav) bottomNav.classList.add("hidden");
+        main.innerHTML = renderLogin();
+        const inp = document.getElementById("usernameInput");
+        const pw = document.getElementById("passwordInput");
+        const btn = document.getElementById("loginSubmitBtn");
+        if (btn && inp && pw) {
+          const submit = () => handleUsernameLogin(inp.value, pw.value);
+          btn.addEventListener("click", submit);
+          inp.addEventListener("keydown", (e) => { if (e.key === "Enter") pw.focus(); });
+          pw.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
+        }
+        return;
+      }
+      if (bottomNav) bottomNav.classList.remove("hidden");
       if (appState.view === "home") main.innerHTML = renderHome();
       else if (appState.view === "practice") main.innerHTML = renderPractice();
       else if (appState.view === "quiz") main.innerHTML = renderQuiz();
@@ -2148,6 +2472,14 @@
         if (el) el.addEventListener("click", fn);
       };
 
+      bindClick("syncNowBtn", () => pullProgressFromCloud());
+      bindClick("logoutBtn", () => {
+        saveSessionLocal("", "");
+        appState.username = "";
+        appState.passHash = "";
+        appState.loginError = "";
+        render();
+      });
       bindClick("homeStartPractice", () => navigate("practice", { onlyMistakes: false }));
       bindClick("homeStartMistakes", () => navigate("mistakes"));
       bindClick("homeStartQuiz", () => { appState.quiz = null; navigate("quiz"); });
@@ -2323,6 +2655,9 @@
     applyTheme();
     updateMistakeBadges();
     render();
+    if (appState.username) {
+      pullProgressFromCloud();
+    }
   </script>
 </body>
 </html>
